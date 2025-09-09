@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, FlatList, TextInput, StyleSheet } from 'react-native';
+import { View, FlatList, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import Product from '../../Component/Product';
 
 export default function HomeScreen({ navigation }) {
+  const [loading, setLoading] = useState(false);
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [search, setSearch] = useState('');
@@ -47,13 +48,18 @@ export default function HomeScreen({ navigation }) {
   };
 
   useEffect(() => {
+    setLoading(true);
     fetch('https://fakestoreapi.com/products')
       .then((res) => res.json())
       .then((data) => {
         setProducts(data);
         setFilteredProducts(data);
+        setLoading(false);
       })
-      .catch((error) => console.warn(error));
+      .catch((error) => {
+        console.warn(error);
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -99,13 +105,20 @@ export default function HomeScreen({ navigation }) {
           </Picker>
         </View>
       </View>
-
-      <FlatList
-        data={filteredProducts}
-        renderItem={({ item }) => <Product item={item} />}
-        keyExtractor={(item) => item.id.toString()}
-        ItemSeparatorComponent={<View style={{ height: 10 }} />}
-      />
+      {loading ?
+        <>
+          <ActivityIndicator />
+        </>
+        :
+        <>
+          <FlatList
+            data={filteredProducts}
+            renderItem={({ item }) => <Product item={item} />}
+            keyExtractor={(item) => item.id.toString()}
+            ItemSeparatorComponent={<View style={{ height: 10 }} />}
+          />
+        </>
+      }
     </View>
   );
 }
@@ -138,4 +151,3 @@ const styles = StyleSheet.create({
     color: '#333',
   },
 });
-     

@@ -11,6 +11,7 @@ import SignupScreen from './src/Screens/SignUp';
 import ProfileScreen from './src/Screens/Profile';
 import CartScreen from './src/Screens/Cart';
 import CheckoutScreen from './src/Screens/Checkout';
+import NewProduct from './src/Screens/NewProduct';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { View, Text, StyleSheet, StatusBar } from 'react-native';
 
@@ -74,14 +75,14 @@ export default function App() {
                             <CartIcon navigation={navigation} />
                           </View>
                         ),
-                        headerTitle: "Ecommerce App "
+                        headerTitle: "Ecommerce App"
                       })
                     }
                   />
                   <Stack.Screen name="Profile" component={ProfileScreen} />
                   <Stack.Screen name="Cart" component={CartScreen} />
                   <Stack.Screen name="Checkout" component={CheckoutScreen} />
-
+                  <Stack.Screen name="AddNewProduct" component={NewProduct} options={{ headerTitle: "Add Product" }} />
                 </>
               ) :
               (
