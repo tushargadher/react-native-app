@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { supabase } from './src/lib/supabase';
-import { Provider } from 'react-redux';
+import { Provider, useSelector, useDispatch } from 'react-redux';
 import store from './src/Store/store';
-import { useSelector } from 'react-redux';
+import { toggleDarkMode } from './src/Store/commonSlice';
 import HomeScreen from './src/Screens/Home';
 import LoginScreen from './src/Screens/Login';
 import SignupScreen from './src/Screens/SignUp';
@@ -13,6 +13,7 @@ import CartScreen from './src/Screens/Cart';
 import CheckoutScreen from './src/Screens/Checkout';
 import NewProduct from './src/Screens/NewProduct';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Feather from 'react-native-vector-icons/Feather';
 import { View, Text, StyleSheet, StatusBar } from 'react-native';
 
 const Stack = createNativeStackNavigator();
@@ -36,67 +37,111 @@ function CartIcon({ navigation }) {
   );
 }
 
-export default function App() {
+function MainApp() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const darkMode = useSelector(state => state.common.darkMode);
+  const theme = useSelector(state => state.common.theme);
+
+  const handleDarkMode = () => {
+    dispatch(toggleDarkMode());
+  };
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
     });
-    // Listen for login/logout changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSession(session);
+      }
+    );
+
     return () => subscription.unsubscribe();
-  }, [])
+  }, []);
+
   if (loading) return null;
+
+  return (
+    <NavigationContainer>
+      {/* StatusBar changes based on dark mode */}
+      <StatusBar
+        barStyle={darkMode ? "light-content" : "dark-content"}
+        backgroundColor={theme.background}
+      />
+
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: theme.background },
+          headerTitleStyle: { color: theme.text },
+        }}
+      >
+        {session ? (
+          <>
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={({ navigation }) => ({
+                headerRight: () => (
+                  <View style={{ flexDirection: "row", gap: 15 }}>
+                    <Feather
+                      name={darkMode ? "moon" : "sun"}
+                      color={darkMode ? "white" : "#007AFF"}
+                      size={24}
+                      onPress={handleDarkMode}
+                    />
+                    <AntDesign
+                      name="user"
+                      color={darkMode ? "white" : "#007AFF"}
+                      size={24}
+                      onPress={() => navigation.navigate("Profile")}
+                    />
+                    <CartIcon navigation={navigation} />
+                  </View>
+                ),
+                headerTitle: "Ecommerce App"
+              })}
+            />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="Cart" component={CartScreen} />
+            <Stack.Screen name="Checkout" component={CheckoutScreen} />
+            <Stack.Screen
+              name="AddNewProduct"
+              component={NewProduct}
+              options={{ headerTitle: "Add Product" }}
+            />
+          </>
+        ) : (
+          <>
+            <Stack.Screen
+              name="Login"
+              component={LoginScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Signup"
+              component={SignupScreen}
+              options={{ headerShown: false }}
+            />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+
+export default function App() {
   return (
     <Provider store={store}>
-      <NavigationContainer>
-        <StatusBar barStyle="dark-content" backgroundColor="#f8f8f8" />
-        <Stack.Navigator>
-          {
-            session ?
-              (
-                <>
-                  <Stack.Screen name="Home"
-                    component={HomeScreen}
-                    options={({ navigation }) => (
-                      {
-                        headerRight: () => (
-                          <View style={{ flexDirection: "row", gap: 15 }}>
-                            <AntDesign
-                              name="user"
-                              color="#007AFF"
-                              size={24}
-                              onPress={() => navigation.navigate("Profile")}
-                            />
-                            <CartIcon navigation={navigation} />
-                          </View>
-                        ),
-                        headerTitle: "Ecommerce App"
-                      })
-                    }
-                  />
-                  <Stack.Screen name="Profile" component={ProfileScreen} />
-                  <Stack.Screen name="Cart" component={CartScreen} />
-                  <Stack.Screen name="Checkout" component={CheckoutScreen} />
-                  <Stack.Screen name="AddNewProduct" component={NewProduct} options={{ headerTitle: "Add Product" }} />
-                </>
-              ) :
-              (
-                <>
-                  <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-                  <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
-                </>
-              )
-          }
-        </Stack.Navigator>
-      </NavigationContainer>
+      <MainApp />
     </Provider>
   );
 }
+
 const styles = StyleSheet.create({
   badge: {
     position: 'absolute',

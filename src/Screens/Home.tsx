@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { View, FlatList, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import { useSelector } from "react-redux";
 import Product from '../../Component/Product';
 
 export default function HomeScreen({ navigation }) {
@@ -11,6 +12,8 @@ export default function HomeScreen({ navigation }) {
   const [ratingSort, setRatingSort] = useState('');
   const [priceSort, setPriceSort] = useState('');
   const debounceRef = useRef(null);
+
+  const theme = useSelector(state => state.common.theme); // ✅ get theme colors
 
   const handleSearch = (value) => {
     setSearch(value);
@@ -67,11 +70,14 @@ export default function HomeScreen({ navigation }) {
   }, [ratingSort, priceSort]);
 
   return (
-    <View style={{ padding: 10 }}>
+    <View style={{ flex: 1, padding: 10, backgroundColor: theme.background }}>
       <TextInput
-        style={styles.input}
+        style={[
+          styles.input,
+          { backgroundColor: theme.card, color: theme.text, borderColor: theme.border }
+        ]}
         placeholder="Search Product"
-        placeholderTextColor="#888"
+        placeholderTextColor={theme.placeholder}
         autoCapitalize="none"
         value={search}
         onChangeText={handleSearch}
@@ -79,12 +85,12 @@ export default function HomeScreen({ navigation }) {
 
       {/* Two pickers side by side */}
       <View style={styles.row}>
-        <View style={styles.pickerContainer}>
+        <View style={[styles.pickerContainer, { backgroundColor: theme.card, borderColor: theme.border }]}>
           <Picker
             selectedValue={ratingSort}
             onValueChange={(itemValue) => setRatingSort(itemValue)}
-            style={styles.picker}
-            dropdownIconColor="#007AFF"
+            style={[styles.picker, { color: theme.text }]}
+            dropdownIconColor={theme.primary}
           >
             <Picker.Item label="Sort by Rating" value="" />
             <Picker.Item label="Low to High" value="lowToHigh" />
@@ -92,12 +98,12 @@ export default function HomeScreen({ navigation }) {
           </Picker>
         </View>
 
-        <View style={styles.pickerContainer}>
+        <View style={[styles.pickerContainer, { backgroundColor: theme.card, borderColor: theme.border }]}>
           <Picker
             selectedValue={priceSort}
             onValueChange={(itemValue) => setPriceSort(itemValue)}
-            style={styles.picker}
-            dropdownIconColor="#007AFF"
+            style={[styles.picker, { color: theme.text }]}
+            dropdownIconColor={theme.primary}
           >
             <Picker.Item label="Sort by Price" value="" />
             <Picker.Item label="Low to High" value="lowToHigh" />
@@ -105,31 +111,27 @@ export default function HomeScreen({ navigation }) {
           </Picker>
         </View>
       </View>
-      {loading ?
-        <>
-          <ActivityIndicator />
-        </>
-        :
-        <>
-          <FlatList
-            data={filteredProducts}
-            renderItem={({ item }) => <Product item={item} />}
-            keyExtractor={(item) => item.id.toString()}
-            ItemSeparatorComponent={<View style={{ height: 10 }} />}
-          />
-        </>
-      }
+
+      {loading ? (
+        <ActivityIndicator color={theme.primary} />
+      ) : (
+        <FlatList
+          data={filteredProducts}
+          renderItem={({ item }) => <Product item={item} />}
+          keyExtractor={(item) => item.id.toString()}
+          ItemSeparatorComponent={<View style={{ height: 10 }} />}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   input: {
-    borderColor: '#ddd',
+    borderWidth: 1,
     borderRadius: 8,
     padding: 12,
     marginBottom: 15,
-    backgroundColor: '#fff',
     fontSize: 16,
   },
   row: {
@@ -140,14 +142,11 @@ const styles = StyleSheet.create({
   pickerContainer: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: 8,
     marginHorizontal: 1,
     overflow: 'hidden',
-    backgroundColor: '#fff',
   },
   picker: {
     height: 50,
-    color: '#333',
   },
 });

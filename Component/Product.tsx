@@ -10,6 +10,9 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 export default function Product({ item }) {
   const [visible, setVisible] = useState(false);
   const cartItems = useSelector(state => state.cart.items);
+  const theme = useSelector(state => state.common.theme); // 🔑 get theme from store
+  const darkMode = useSelector(state => state.common.darkMode);
+
   const dispatch = useDispatch();
   const navigation = useNavigation();
 
@@ -47,7 +50,7 @@ export default function Product({ item }) {
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: theme.card }]}>
       <Image
         style={styles.image}
         source={{ uri: item.image }}
@@ -55,28 +58,38 @@ export default function Product({ item }) {
       />
 
       <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.category}>{item.category}</Text>
-        <Text style={styles.price}>${item.price.toFixed(2)}</Text>
+        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
+          {item.title}
+        </Text>
+        <Text style={[styles.category, { color: darkMode ? "#aaa" : "#888" }]}>
+          {item.category}
+        </Text>
+        <Text style={[styles.price, { color: darkMode ? "#90ee90" : "#2a9d8f" }]}>
+          ${item.price.toFixed(2)}
+        </Text>
 
         {/* Rating Section */}
         <View style={styles.ratingRow}>
           <View style={styles.starContainer}>
             {renderStars(item.rating.rate)}
           </View>
-          <Text style={styles.ratingCount}>({item.rating.count} reviews)</Text>
+          <Text style={[styles.ratingCount, { color: theme.text }]}>
+            ({item.rating.count} reviews)
+          </Text>
         </View>
 
         <TouchableOpacity onPress={() => setVisible(true)}>
-          <Text style={styles.linkText}>See Description</Text>
+          <Text style={[styles.linkText, { color: darkMode ? "#60a5fa" : "#1d4ed8" }]}>
+            See Description
+          </Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.cartButton} onPress={() => onAddToCart(item)}>
+        <TouchableOpacity style={[styles.cartButton, { backgroundColor: darkMode ? "#d97706" : "#f4a261" }]} onPress={() => onAddToCart(item)}>
           <Text style={styles.cartText}>Add to Cart</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.buyButton} onPress={() => onBuyNow(item)}>
+        <TouchableOpacity style={[styles.buyButton, { backgroundColor: darkMode ? "#b91c1c" : "#e76f51" }]} onPress={() => onBuyNow(item)}>
           <Text style={styles.buyText}>Buy Now</Text>
         </TouchableOpacity>
       </View>
@@ -89,9 +102,9 @@ export default function Product({ item }) {
         onRequestClose={() => setVisible(false)}
       >
         <View style={styles.modalContainer}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalHeading}>Description</Text>
-            <Text style={styles.modalText}>{item.description}</Text>
+          <View style={[styles.modalContent, { backgroundColor: theme.card }]}>
+            <Text style={[styles.modalHeading, { color: theme.text }]}>Description</Text>
+            <Text style={[styles.modalText, { color: theme.text }]}>{item.description}</Text>
 
             <Pressable style={styles.closeButton} onPress={() => setVisible(false)}>
               <Text style={styles.closeText}>Close</Text>
@@ -105,7 +118,6 @@ export default function Product({ item }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#fff",
     borderRadius: 12,
     padding: 12,
     margin: 8,
@@ -128,17 +140,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     marginBottom: 5,
-    color: "#333",
   },
   category: {
     fontSize: 14,
-    color: "#888",
     marginBottom: 5,
   },
   price: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#2a9d8f",
     marginBottom: 5,
   },
   ratingRow: {
@@ -152,11 +161,9 @@ const styles = StyleSheet.create({
   },
   ratingCount: {
     fontSize: 14,
-    color: "#555",
   },
   linkText: {
     fontSize: 14,
-    color: "#1d4ed8",
     marginTop: 8,
     fontWeight: "500",
     textDecorationLine: "underline",
@@ -168,7 +175,6 @@ const styles = StyleSheet.create({
   },
   cartButton: {
     flex: 1,
-    backgroundColor: "#f4a261",
     padding: 10,
     borderRadius: 8,
     alignItems: "center",
@@ -180,7 +186,6 @@ const styles = StyleSheet.create({
   },
   buyButton: {
     flex: 1,
-    backgroundColor: "#e76f51",
     padding: 10,
     borderRadius: 8,
     alignItems: "center",
@@ -199,7 +204,6 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: "90%",
-    backgroundColor: "#fff",
     borderRadius: 12,
     padding: 20,
     alignItems: "center",
@@ -208,13 +212,11 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 20,
     marginBottom: 15,
-    color: "#333",
   },
   modalText: {
     fontSize: 16,
     marginBottom: 20,
     textAlign: "center",
-    color: "#444",
   },
   closeButton: {
     backgroundColor: "#e76f51",
