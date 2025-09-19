@@ -60,7 +60,7 @@ export default function NewProduct() {
                 style={[styles.input, darkMode ? styles.inputDark : styles.inputLight]}
                 value={title}
                 onChangeText={setTitle}
-                placeholder="Enter product title"
+                placeholder="Enter product title "
                 placeholderTextColor={darkMode ? "#aaa" : "#666"}
             />
 
