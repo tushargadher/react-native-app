@@ -89,6 +89,9 @@ export default function ProfileScreen({ navigation }) {
             </View>
 
             {/* Buttons */}
+            <TouchableOpacity style={styles.locationButton} onPress={() => navigation.navigate('OrderDetails')}>
+                <Text style={styles.buttonText}>My Order</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={styles.locationButton} onPress={() => navigation.navigate('AddNewProduct')}>
                 <Text style={styles.buttonText}>Add New Product</Text>
             </TouchableOpacity>

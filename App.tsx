@@ -12,6 +12,7 @@ import ProfileScreen from './src/Screens/Profile';
 import CartScreen from './src/Screens/Cart';
 import CheckoutScreen from './src/Screens/Checkout';
 import NewProduct from './src/Screens/NewProduct';
+import OrderDetailsScreen from './src/Screens/OrderDetails';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
 import { View, Text, StyleSheet, StatusBar } from 'react-native';
@@ -108,6 +109,7 @@ function MainApp() {
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="Cart" component={CartScreen} />
             <Stack.Screen name="Checkout" component={CheckoutScreen} />
+            <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} options={{headerTitle: "My Orders"}}/>
             <Stack.Screen
               name="AddNewProduct"
               component={NewProduct}
